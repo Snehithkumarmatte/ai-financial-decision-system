@@ -1,111 +1,103 @@
-# Financial Decision Support System
+# COGNIFIN — Vercel Deployment Guide
 
-An AI-powered financial decision support system that helps individuals understand and compare financial choices by explaining trade-offs, long-term impact, and capital efficiency for everyday life decisions.
+## Deploy in 3 Steps
 
-## Overview
+### Step 1 — Push to GitHub
 
-This system provides educational insights into financial decisions without offering personalized advice or promoting products. It focuses on transparency, accessibility, and user control rather than automation or financial execution.
+```bash
+# In the cognifin-vercel folder:
+git init
+git add .
+git commit -m "Cognifin initial deploy"
 
-## Key Features
+# Create a repo on github.com, then:
+git remote add origin https://github.com/YOUR_USERNAME/cognifin.git
+git push -u origin main
+```
 
-- **Deterministic Financial Reasoning Engine**: Performs accurate, reproducible financial calculations and analysis
-- **Explainability AI Layer**: Translates complex financial analysis into clear, understandable explanations
-- **Context-Aware Chatbot**: Answers follow-up questions while maintaining conversation context
-- **Safety Guardrails**: Prevents financial advice and product promotion, maintaining educational boundaries
-- **Web-Based Interface**: Accessible from any device through standard web browsers
-- **Trade-Off Analysis**: Compares multiple financial options side-by-side
-- **Long-Term Impact Projections**: Shows how decisions affect finances over time
-- **Privacy-Focused**: Protects user financial scenarios and personal information
+### Step 2 — Deploy on Vercel
 
-## Core Capabilities
+1. Go to **vercel.com** → Sign up / Log in with GitHub
+2. Click **"Add New Project"**
+3. Import your `cognifin` GitHub repo
+4. Vercel auto-detects the settings — click **"Deploy"**
+5. Done! Your site is live at `https://cognifin-xxx.vercel.app`
 
-### Financial Analysis
-- Parse and validate financial scenarios
-- Calculate trade-offs between options
-- Compute capital efficiency metrics
-- Project long-term financial impact
-- Generate comparative analyses
+### Step 3 — Test it
 
-### User Experience
-- Intuitive web interface
-- Responsive design for desktop and mobile
-- Conversational interaction
-- Visual and textual result presentation
-- Educational resource integration
+Open your Vercel URL. Use these demo accounts:
 
-### Safety & Privacy
-- No personalized financial advice
-- No product recommendations
-- Secure data handling
-- User-controlled data retention
-- Session privacy
+| Username   | Password     |
+|------------|--------------|
+| `user123`  | `Pass@123`   |
+| `priya_k`  | `Invest2024` |
+| `arjun_s`  | `Finance#99` |
+
+---
 
 ## Project Structure
 
 ```
-.kiro/specs/financial-decision-support/
-├── .config.kiro          # Spec configuration
-├── requirements.md       # Detailed requirements document
-├── design.md            # System design (to be created)
-└── tasks.md             # Implementation tasks (to be created)
+cognifin-vercel/
+├── vercel.json          ← Routing config (pages + API)
+├── package.json         ← Node deps (uuid, node-fetch)
+├── api/                 ← Serverless functions
+│   ├── _db.js           ← Shared in-memory database
+│   ├── _cors.js         ← CORS + auth helpers
+│   ├── auth/
+│   │   ├── login.js     → POST /api/auth/login
+│   │   ├── logout.js    → POST /api/auth/logout
+│   │   └── me.js        → GET /api/auth/me
+│   ├── portfolio/
+│   │   ├── index.js     → GET /api/portfolio
+│   │   ├── summary.js   → GET /api/portfolio/summary
+│   │   ├── goals.js     → GET /api/portfolio/goals
+│   │   └── gemini-key.js→ GET/PUT /api/portfolio/gemini-key
+│   ├── chat/
+│   │   ├── send.js      → POST /api/chat/send
+│   │   └── history.js   → GET/DELETE /api/chat/history
+│   └── user/
+│       ├── profile.js   → GET/PUT /api/user/profile
+│       └── insights.js  → GET /api/user/insights
+└── public/              ← Static frontend files
+    ├── index.html       ← Landing page
+    ├── pages/
+    │   ├── login.html
+    │   ├── dashboard.html
+    │   ├── portfolio.html
+    │   ├── chat.html
+    │   ├── goals.html
+    │   └── profile.html
+    └── assets/
+        ├── css/shared.css
+        └── js/shared.js
 ```
-
-## Getting Started
-
-This project is currently in the specification phase. The requirements document has been created and defines:
-
-- 10 comprehensive requirements
-- Detailed acceptance criteria
-- System glossary and terminology
-- User stories for each feature
-
-### Next Steps
-
-1. **Review Requirements**: Examine `.kiro/specs/financial-decision-support/requirements.md`
-2. **Design Phase**: Create detailed system design
-3. **Task Planning**: Break down implementation into actionable tasks
-4. **Implementation**: Execute tasks to build the system
-
-## Documentation
-
-- **Requirements**: [requirements.md](.kiro/specs/financial-decision-support/requirements.md)
-- **Design**: Coming soon
-- **Tasks**: Coming soon
-
-## Principles
-
-### Educational, Not Advisory
-The system provides information and analysis to help users understand their options, but never tells users what to do or recommends specific products.
-
-### Transparency First
-All calculations, assumptions, and methodologies are clearly explained. Users can see how conclusions are reached.
-
-### User Control
-Users maintain full control over their data and decisions. The system is a tool for understanding, not automation.
-
-### Accessibility
-Financial concepts are explained in plain language without assuming prior knowledge.
-
-## Technology Approach
-
-- **Deterministic Engine**: Ensures reproducible, trustworthy calculations
-- **AI Explainability**: Makes complex analysis understandable
-- **Web-Based**: No installation required, works across devices
-- **Privacy-Focused**: Minimal data collection, user-controlled retention
-
-## Contributing
-
-This project is currently in the planning phase. Once implementation begins, contribution guidelines will be added.
-
-## License
-
-To be determined
-
-## Contact
-
-For questions or feedback about this project, please refer to the project documentation in the `.kiro/specs/` directory.
 
 ---
 
-**Status**: Requirements phase complete, design phase pending
-**Last Updated**: 2025
+## Important Notes
+
+### Memory / Sessions
+Vercel serverless functions are **stateless** — each function invocation may hit a fresh instance. Sessions and user data (including Gemini keys) persist within the same **warm function instance** using `global._cf_sessions`. 
+
+For a production app, replace `_db.js` with a real database:
+- **Vercel KV** (Redis) — easiest, built into Vercel
+- **Supabase** — free Postgres
+- **PlanetScale** — free MySQL
+
+### Gemini API Key
+Users enter their own free Gemini key via the Profile page. Get one at:
+https://aistudio.google.com/apikey (free, no credit card)
+
+### Custom Domain
+In Vercel dashboard → Settings → Domains → Add your domain.
+
+---
+
+## Local Development
+
+```bash
+npm install -g vercel
+vercel dev
+# Opens at http://localhost:3000
+```
